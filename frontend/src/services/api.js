@@ -22,4 +22,26 @@ api.interceptors.request.use(
   }
 );
 
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const status = error.response?.status;
+    const url = error.config?.url || "";
+    const isAuthAttempt =
+      url.includes("/auth/login") || url.includes("/auth/register");
+
+    // An expired, invalid or deactivated session: clear it and go to login.
+    if (status === 401 && !isAuthAttempt) {
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+
+      if (window.location.pathname !== "/login") {
+        window.location.replace("/login");
+      }
+    }
+
+    return Promise.reject(error);
+  }
+);
+
 export default api;

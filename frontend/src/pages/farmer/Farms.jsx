@@ -118,8 +118,8 @@ function Farms() {
     setFormData({
       name: farm.name || "",
       location: farm.location || "",
-      size: farm.size ?? "",
-      sizeUnit: farm.size_unit || "hectare",
+      size: farm.total_area ?? farm.size ?? "",
+      sizeUnit: farm.area_unit || farm.size_unit || "hectare",
       description: farm.description || "",
     });
 
@@ -641,8 +641,8 @@ function Farms() {
                         </small>
 
                         <span className="fw-semibold">
-                          {farm.size ?? "-"}{" "}
-                          {farm.size_unit ||
+                          {farm.total_area ?? farm.size ?? "-"}{" "}
+                          {farm.area_unit ||
                             "hectare"}
                         </span>
                       </div>
