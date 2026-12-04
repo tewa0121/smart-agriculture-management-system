@@ -9,20 +9,28 @@ const {
   deleteCrop,
 } = require("../controllers/cropController");
 
-const { authenticate } = require("../middleware/authMiddleware");
+const {
+  authenticate,
+  authorizeRoles,
+} = require("../middleware/authMiddleware");
+const cropValidator = require("../validators/cropValidator");
+const validate = require("../middleware/validationMiddleware");
 
 const router = express.Router();
 
 // Admin monitoring endpoint.
-// IMPORTANT: Add role-based admin authorization here if your
-// authenticate middleware does not already enforce admin access.
-router.get("/admin/all", authenticate, getAllCrops);
+router.get(
+  "/admin/all",
+  authenticate,
+  authorizeRoles("admin"),
+  getAllCrops
+);
 
 // Farmer crop endpoints
-router.get("/", authenticate, getCrops);
-router.get("/:id", authenticate, getCrop);
-router.post("/", authenticate, createCrop);
-router.put("/:id", authenticate, updateCrop);
-router.delete("/:id", authenticate, deleteCrop);
+router.get("/", authenticate, authorizeRoles("farmer"), getCrops);
+router.get("/:id", authenticate, authorizeRoles("farmer"), getCrop);
+router.post("/", authenticate, authorizeRoles("farmer"), cropValidator, validate, createCrop);
+router.put("/:id", authenticate, authorizeRoles("farmer"), cropValidator, validate, updateCrop);
+router.delete("/:id", authenticate, authorizeRoles("farmer"), deleteCrop);
 
 module.exports = router;

@@ -1,5 +1,26 @@
 const cropTypeModel = require("../models/cropTypeModel");
 
+// Validate and normalise crop type input from the request body.
+const parseCropTypeBody = (body = {}) => {
+  const name = String(body.name ?? "").trim();
+  const rawDuration = body.growthDurationDays;
+  const duration =
+    rawDuration === undefined || rawDuration === null || rawDuration === ""
+      ? null
+      : Number(rawDuration);
+  const description = String(body.description ?? "").trim() || null;
+
+  if (!name || name.length > 100) {
+    return { error: "Crop type name is required (max 100 characters)" };
+  }
+
+  if (duration === null || !Number.isInteger(duration) || duration <= 0) {
+    return { error: "Growth duration must be a positive whole number of days" };
+  }
+
+  return { value: { name, description, growthDurationDays: duration } };
+};
+
 const getCropTypes = async (req, res) => {
   try {
     const cropTypes = await cropTypeModel.getAllCropTypes();
@@ -56,17 +77,16 @@ const getCropType = async (req, res) => {
 
 const createCropType = async (req, res) => {
   try {
-    const {
-      name,
-      description = null,
-      growthDurationDays,
-    } = req.body;
+    const parsed = parseCropTypeBody(req.body);
 
-    const cropTypeId = await cropTypeModel.createCropType({
-      name,
-      description,
-      growthDurationDays,
-    });
+    if (parsed.error) {
+      return res.status(400).json({
+        success: false,
+        message: parsed.error,
+      });
+    }
+
+    const cropTypeId = await cropTypeModel.createCropType(parsed.value);
 
     const cropType = await cropTypeModel.getCropTypeById(
       cropTypeId
@@ -79,6 +99,13 @@ const createCropType = async (req, res) => {
     });
   } catch (error) {
     console.error("Create crop type error:", error);
+
+    if (error.code === "ER_DUP_ENTRY") {
+      return res.status(409).json({
+        success: false,
+        message: "A crop type with this name already exists",
+      });
+    }
 
     return res.status(500).json({
       success: false,
@@ -108,17 +135,18 @@ const updateCropType = async (req, res) => {
       });
     }
 
-    const {
-      name,
-      description = null,
-      growthDurationDays,
-    } = req.body;
+    const parsed = parseCropTypeBody(req.body);
+
+    if (parsed.error) {
+      return res.status(400).json({
+        success: false,
+        message: parsed.error,
+      });
+    }
 
     await cropTypeModel.updateCropType({
       cropTypeId,
-      name,
-      description,
-      growthDurationDays,
+      ...parsed.value,
     });
 
     const updatedCropType =

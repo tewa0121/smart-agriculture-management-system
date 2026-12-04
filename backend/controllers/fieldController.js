@@ -1,5 +1,6 @@
 
 const fieldModel = require("../models/fieldModel");
+const farmModel = require("../models/farmModel");
 
 const createField = async (req, res) => {
   try {
@@ -9,6 +10,16 @@ const createField = async (req, res) => {
       return res.status(400).json({
         success: false,
         message: "Invalid farm ID",
+      });
+    }
+
+    // The farm must belong to the logged-in user
+    const farm = await farmModel.getFarmById(farmId, req.user.id);
+
+    if (!farm) {
+      return res.status(404).json({
+        success: false,
+        message: "Farm not found or you do not have access to it",
       });
     }
 
@@ -45,26 +56,6 @@ const createField = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Failed to create field",
-    });
-  }
-};
-
-const getAllFields = async (req, res) => {
-  try {
-    const fields = await fieldModel.getAllFieldsByUserId(
-      req.user.id
-    );
-
-    return res.status(200).json({
-      success: true,
-      data: fields,
-    });
-  } catch (error) {
-    console.error("Get all fields error:", error);
-
-    return res.status(500).json({
-      success: false,
-      message: "Failed to get fields",
     });
   }
 };
@@ -238,7 +229,6 @@ const deleteField = async (req, res) => {
 
 module.exports = {
   createField,
-  getAllFields,
   getFieldsByFarm,
   getField,
   updateField,

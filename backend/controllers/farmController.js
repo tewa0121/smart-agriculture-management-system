@@ -1,5 +1,28 @@
 const farmModel = require("../models/farmModel");
 
+// Accept both API naming styles (size/sizeUnit and totalArea/areaUnit)
+// and convert every missing value to null, because mysql2 rejects
+// undefined bind parameters.
+const normalizeFarmBody = (body = {}) => {
+  const rawArea = body.totalArea ?? body.size;
+  const area =
+    rawArea === undefined || rawArea === null || rawArea === ""
+      ? null
+      : Number(rawArea);
+
+  const unit = String(body.areaUnit ?? body.sizeUnit ?? "").trim();
+  const location = String(body.location ?? "").trim();
+  const description = String(body.description ?? "").trim();
+
+  return {
+    name: String(body.name ?? "").trim(),
+    location: location || null,
+    totalArea: area,
+    areaUnit: unit || "hectare",
+    description: description || null,
+  };
+};
+
 // Get farms belonging to the logged-in farmer
 const getFarms = async (req, res) => {
   try {
@@ -97,13 +120,8 @@ const getFarm = async (req, res) => {
 // Create a farm for the logged-in farmer
 const createFarm = async (req, res) => {
   try {
-    const {
-      name,
-      location,
-      totalArea,
-      areaUnit = "hectare",
-      description = null,
-    } = req.body;
+    const { name, location, totalArea, areaUnit, description } =
+      normalizeFarmBody(req.body);
 
     const farmId = await farmModel.createFarm({
       userId: req.user.id,
@@ -158,13 +176,8 @@ const updateFarm = async (req, res) => {
       });
     }
 
-    const {
-      name,
-      location,
-      totalArea,
-      areaUnit = "hectare",
-      description = null,
-    } = req.body;
+    const { name, location, totalArea, areaUnit, description } =
+      normalizeFarmBody(req.body);
 
     await farmModel.updateFarm({
       farmId,
