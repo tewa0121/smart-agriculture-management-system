@@ -96,7 +96,7 @@ VALUES
     (
         'System Administrator',
         'admin@smartagriculture.com',
-        '$2b$10$7EqJtq98hPqEX7fNZaFWoO5h8m9Q4JQjv2w8J1L6w4Y0XQm5Q5K3K',
+        '$2b$10$w/N1WNzcXHGlzL3W0Yhf2.5UnZ0ZC8TsllY5WFTN.DoJgO9kyixLm',
         'admin',
         '+251900000001',
         'Agricultural Management Office'
@@ -115,7 +115,7 @@ VALUES
     (
         'Abebe Farmer',
         'farmer@smartagriculture.com',
-        '$2b$10$7EqJtq98hPqEX7fNZaFWoO5h8m9Q4JQjv2w8J1L6w4Y0XQm5Q5K3K',
+        '$2b$10$AGx1GwDezhUk7bbDMIygkeAOEveI33KWkQorPdtHITE0HzrVdC506',
         'farmer',
         '+251900000002',
         'Amhara Region, Ethiopia'
