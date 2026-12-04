@@ -18,8 +18,8 @@ const fieldValidator = [
   body("areaUnit")
     .optional({ values: "falsy" })
     .trim()
-    .isLength({ max: 30 })
-    .withMessage("Area unit must not exceed 30 characters"),
+    .isLength({ max: 20 })
+    .withMessage("Area unit must not exceed 20 characters"),
 
   body("soilType")
     .optional({ values: "falsy" })

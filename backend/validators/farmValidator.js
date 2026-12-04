@@ -20,11 +20,22 @@ const farmValidator = [
     .isFloat({ min: 0 })
     .withMessage("Farm size must be a non-negative number"),
 
+  body("totalArea")
+    .optional({ values: "falsy" })
+    .isFloat({ min: 0 })
+    .withMessage("Farm size must be a non-negative number"),
+
+  body("areaUnit")
+    .optional({ values: "falsy" })
+    .trim()
+    .isLength({ max: 20 })
+    .withMessage("Area unit must not exceed 20 characters"),
+
   body("sizeUnit")
     .optional({ values: "falsy" })
     .trim()
-    .isLength({ max: 30 })
-    .withMessage("Size unit must not exceed 30 characters"),
+    .isLength({ max: 20 })
+    .withMessage("Size unit must not exceed 20 characters"),
 
   body("description")
     .optional({ values: "falsy" })

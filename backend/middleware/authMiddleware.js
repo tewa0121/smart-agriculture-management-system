@@ -1,7 +1,8 @@
 
 const jwt = require("jsonwebtoken");
+const userModel = require("../models/userModel");
 
-const authenticate = (req, res, next) => {
+const authenticate = async (req, res, next) => {
   try {
     const authHeader = req.headers.authorization;
 
@@ -16,7 +17,23 @@ const authenticate = (req, res, next) => {
 
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-    req.user = decoded;
+    // Re-check the account on every request so deactivated or deleted
+    // users, and users whose role changed, lose access immediately
+    // instead of keeping a valid token for up to 7 days.
+    const user = await userModel.findById(decoded.id);
+
+    if (!user || !user.is_active) {
+      return res.status(401).json({
+        success: false,
+        message: "Account is no longer active",
+      });
+    }
+
+    req.user = {
+      id: user.id,
+      email: user.email,
+      role: user.role,
+    };
 
     next();
   } catch (error) {

@@ -3,9 +3,9 @@ const cors = require("cors");
 const helmet = require("helmet");
 const path = require("path");
 
+// Real environment variables take priority over values in .env
 require("dotenv").config({
   path: path.join(__dirname, ".env"),
-  override: true,
 });
 
 const pool = require("./config/database");

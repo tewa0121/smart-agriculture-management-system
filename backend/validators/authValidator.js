@@ -12,7 +12,7 @@ const registerValidator = [
     .trim()
     .isEmail()
     .withMessage("Valid email is required")
-    .normalizeEmail(),
+    .normalizeEmail({ gmail_remove_dots: false }),
 
   body("password")
     .isLength({ min: 6 })
@@ -36,7 +36,7 @@ const loginValidator = [
     .trim()
     .isEmail()
     .withMessage("Valid email is required")
-    .normalizeEmail(),
+    .normalizeEmail({ gmail_remove_dots: false }),
 
   body("password")
     .notEmpty()

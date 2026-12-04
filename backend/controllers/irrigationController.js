@@ -125,7 +125,7 @@ const createIrrigationRecord = async (req, res) => {
     const numericMethodId = Number(irrigationMethodId);
 
     // Validate crop ID
-    if (!Number.isInteger(numericCropId)) {
+    if (!Number.isInteger(numericCropId) || numericCropId <= 0) {
       return res.status(400).json({
         success: false,
         message: "Invalid crop ID",
@@ -133,7 +133,7 @@ const createIrrigationRecord = async (req, res) => {
     }
 
     // Validate irrigation method ID
-    if (!Number.isInteger(numericMethodId)) {
+    if (!Number.isInteger(numericMethodId) || numericMethodId <= 0) {
       return res.status(400).json({
         success: false,
         message: "Invalid irrigation method ID",
@@ -311,7 +311,7 @@ const updateIrrigationRecord = async (req, res) => {
     const numericMethodId = Number(irrigationMethodId);
 
     // Validate crop ID
-    if (!Number.isInteger(numericCropId)) {
+    if (!Number.isInteger(numericCropId) || numericCropId <= 0) {
       return res.status(400).json({
         success: false,
         message: "Invalid crop ID",
@@ -319,7 +319,7 @@ const updateIrrigationRecord = async (req, res) => {
     }
 
     // Validate irrigation method ID
-    if (!Number.isInteger(numericMethodId)) {
+    if (!Number.isInteger(numericMethodId) || numericMethodId <= 0) {
       return res.status(400).json({
         success: false,
         message: "Invalid irrigation method ID",

@@ -20,26 +20,5 @@ const pool = mysql.createPool({
   dateStrings: true,
 });
 
-// TEMPORARY DIAGNOSTIC LOGGING
-// This logs DELETE statements so we can identify
-// what operation is actually deleting Crop 1.
-
-const originalQuery = pool.query.bind(pool);
-
-pool.query = async (...args) => {
-  const sql = typeof args[0] === "string"
-    ? args[0]
-    : args[0]?.sql || "";
-
-  if (sql.trim().toUpperCase().startsWith("DELETE")) {
-    console.log("\n========== DELETE SQL ==========");
-    console.log(sql);
-    console.log("VALUES:", args[1] || args[0]?.values || []);
-    console.log("================================\n");
-  }
-
-  return originalQuery(...args);
-};
-
 module.exports = pool;
 

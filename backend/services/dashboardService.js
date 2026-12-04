@@ -61,6 +61,12 @@ const getDashboardSummary = async (userId) => {
       INNER JOIN farms
         ON fields.farm_id = farms.id
       WHERE farms.user_id = ?
+        AND irrigation_records.id = (
+          SELECT MAX(ir2.id)
+          FROM irrigation_records AS ir2
+          WHERE ir2.crop_id = irrigation_records.crop_id
+        )
+        AND crops.status <> 'harvested'
         AND irrigation_records.interval_days IS NOT NULL
         AND irrigation_records.interval_days > 0
         AND DATE_ADD(
@@ -83,6 +89,12 @@ const getDashboardSummary = async (userId) => {
       INNER JOIN farms
         ON fields.farm_id = farms.id
       WHERE farms.user_id = ?
+        AND fertilizer_records.id = (
+          SELECT MAX(fr2.id)
+          FROM fertilizer_records AS fr2
+          WHERE fr2.crop_id = fertilizer_records.crop_id
+        )
+        AND crops.status <> 'harvested'
         AND fertilizer_records.interval_days IS NOT NULL
         AND fertilizer_records.interval_days > 0
         AND DATE_ADD(
@@ -236,6 +248,7 @@ const getMonthlyFinancials = async (userId) => {
       INNER JOIN farms f
         ON e.farm_id = f.id
       WHERE f.user_id = ?
+        AND YEAR(e.expense_date) = YEAR(CURDATE())
       GROUP BY MONTH(e.expense_date)
     ) AS expenses
       ON months.month = expenses.month
@@ -252,6 +265,7 @@ const getMonthlyFinancials = async (userId) => {
       INNER JOIN farms f
         ON fi.farm_id = f.id
       WHERE f.user_id = ?
+        AND YEAR(h.harvest_date) = YEAR(CURDATE())
       GROUP BY MONTH(h.harvest_date)
     ) AS harvests
       ON months.month = harvests.month
@@ -305,8 +319,8 @@ const getUpcomingActivities = async (userId) => {
         f.name AS farm_name,
         fi.name AS field_name,
         DATE_ADD(
-          MAX(ir.irrigation_date),
-          INTERVAL MAX(ir.interval_days) DAY
+          ir.irrigation_date,
+          INTERVAL ir.interval_days DAY
         ) AS due_date
       FROM irrigation_records ir
       INNER JOIN crops c
@@ -316,9 +330,14 @@ const getUpcomingActivities = async (userId) => {
       INNER JOIN farms f
         ON fi.farm_id = f.id
       WHERE f.user_id = ?
+        AND c.actual_harvest_date IS NULL
         AND ir.interval_days IS NOT NULL
         AND ir.interval_days > 0
-      GROUP BY c.id, c.name, f.id, f.name, fi.id, fi.name
+        AND ir.id = (
+          SELECT MAX(ir2.id)
+          FROM irrigation_records ir2
+          WHERE ir2.crop_id = ir.crop_id
+        )
 
       UNION ALL
 
@@ -328,8 +347,8 @@ const getUpcomingActivities = async (userId) => {
         f.name AS farm_name,
         fi.name AS field_name,
         DATE_ADD(
-          MAX(fr.application_date),
-          INTERVAL MAX(fr.interval_days) DAY
+          fr.application_date,
+          INTERVAL fr.interval_days DAY
         ) AS due_date
       FROM fertilizer_records fr
       INNER JOIN crops c
@@ -339,9 +358,14 @@ const getUpcomingActivities = async (userId) => {
       INNER JOIN farms f
         ON fi.farm_id = f.id
       WHERE f.user_id = ?
+        AND c.actual_harvest_date IS NULL
         AND fr.interval_days IS NOT NULL
         AND fr.interval_days > 0
-      GROUP BY c.id, c.name, f.id, f.name, fi.id, fi.name
+        AND fr.id = (
+          SELECT MAX(fr2.id)
+          FROM fertilizer_records fr2
+          WHERE fr2.crop_id = fr.crop_id
+        )
 
       UNION ALL
 
